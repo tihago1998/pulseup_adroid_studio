@@ -28,6 +28,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `./gradlew assembleRelease` deja el APK como `app/build/outputs/pulseup/PulseUp-v1.0.0.apk`.
 - README: secciones "Instalación en Android" (para usuarios) y "Generar el APK" (para desarrolladores).
 - El nombre visible de la app pasa a "PulseUp"; el tráfico http solo se permite en debug y el log detallado de las peticiones solo se escribe en debug.
+- Ícono de PulseUp (anillo blanco abierto con una línea de pulso sobre morado #6650A4) en lugar del robot de Android Studio: ícono adaptativo con capa monocromo para los íconos temáticos de Android 13 y PNG de respaldo (cuadrado y redondo) para Android 7.0 y 7.1.
 
 ### Changed
 
