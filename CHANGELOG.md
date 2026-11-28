@@ -42,6 +42,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Home: el saludo se elige por la hora del teléfono ("Buenos días" de 05:00 a 11:59 y "Buenas tardes" de 12:00 a 18:59, con sol; "Buenas noches" de 19:00 a 04:59, con luna) y el icono va al lado del nombre.
 - Home: la tarjeta "Hoy toca" deja un solo botón, "Plan de entrenamiento" (se quita "Calendario"), y con el día cumplido la segunda línea muestra el nombre de la rutina en vez de repetir el título.
 - Home: se quita el acceso a Ejercicios (sigue en la barra inferior); Rutinas y Mi perfil físico quedan en una sola fila con dos tarjetas de igual tamaño.
+- Registro y cambio de contraseña siguen la política de contraseñas seguras del backend (8 a 64 caracteres, mayúscula, minúscula, número, carácter especial, sin espacios y sin la parte del correo antes de la @): la lista de requisitos se marca mientras se escribe (ícono y texto), hay botón para mostrar u ocultar la contraseña y el botón de enviar solo se habilita si se cumplen todas.
+- Registro y cambio de contraseña muestran el mensaje del servidor (y marcan las reglas de `reglas_incumplidas`) en lugar de códigos HTTP o textos técnicos; "La contraseña actual es incorrecta" ya no se muestra para cualquier error 400. El inicio de sesión no cambia.
 
 ### Removed
 
