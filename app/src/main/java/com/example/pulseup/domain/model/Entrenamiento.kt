@@ -24,7 +24,25 @@ data class Ejercicio(
     val musculoPrincipal: String = grupoMuscular,
     val ambientes: List<String> = emptyList(),
     /** URL completa de la foto de inicio, o null si el ejercicio no tiene fotos. */
-    val imagenMiniatura: String? = null
+    val imagenMiniatura: String? = null,
+    /** Recomendación breve y calorías (solo en el catálogo); null si no hay perfil o no hay regla. */
+    val resumen: ResumenRecomendacion? = null
+)
+
+/**
+ * Lo recomendado para el usuario en la lista del catálogo, con los valores que quedarían en el plan.
+ * [repeticiones] es texto ("10", "8-12"); con [unidad] "segundos" o "minutos" es la duración.
+ * [caloriasAprox] es null si no hay peso o el ejercicio no tiene MET.
+ */
+data class ResumenRecomendacion(
+    val series: Int?,
+    val repeticiones: String?,
+    val unidad: String,
+    val descansoSeg: Int?,
+    val pesoKg: Double?,
+    val nivel: String?,
+    val caloriasAprox: Int?,
+    val precaucion: String?
 )
 
 /** Valores disponibles para los filtros del catálogo (GET api/ejercicios/filtros). */

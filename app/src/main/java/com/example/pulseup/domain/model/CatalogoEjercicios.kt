@@ -12,7 +12,11 @@ data class FiltroCatalogo(
 /** Una página del catálogo: los ejercicios pedidos y cuántos hay en total con esos filtros. */
 data class PaginaEjercicios(
     val ejercicios: List<Ejercicio>,
-    val total: Int
+    val total: Int,
+    /** Por qué no hay recomendación (por ejemplo, falta el perfil físico); null si el usuario la tiene. */
+    val motivoSinRecomendacion: String? = null,
+    /** Aclaración de que las calorías son aproximadas. */
+    val notaCalorias: String? = null
 )
 
 /** Foto de un ejercicio: orden 0 = posición inicial, 1 = posición final. */
