@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pulseup.domain.model.Catalogos
@@ -50,10 +53,13 @@ import com.example.pulseup.presentation.componentes.PantallaPu
 import com.example.pulseup.presentation.componentes.coloresCampoPu
 import com.example.pulseup.presentation.componentes.textoBonito
 import com.example.pulseup.ui.theme.PuAccent
+import com.example.pulseup.ui.theme.PuAccentMid
+import com.example.pulseup.ui.theme.PuAdvertencia
 import com.example.pulseup.ui.theme.PuBgCard
 import com.example.pulseup.ui.theme.PuBorder
 import com.example.pulseup.ui.theme.PuTextMuted
 import com.example.pulseup.ui.theme.PuTextPrimary
+import com.example.pulseup.ui.theme.PuTextSecondary
 import kotlinx.coroutines.flow.filter
 
 /**
@@ -111,7 +117,10 @@ fun EjerciciosScreen(
                     estado.filtro.ambiente, viewModel::elegirAmbiente)
             }
             if (opciones != null) {
-                item { FilaChips("Músculo", opciones.musculos, estado.filtro.musculo, viewModel::elegirMusculo) }
+                item {
+                    FilaChips("Músculo", opciones.musculos, estado.filtro.musculo, viewModel::elegirMusculo,
+                        nombre = ::nombreGrupoMuscular)
+                }
                 item { FilaChips("Equipo", opciones.equipos, estado.filtro.equipo, viewModel::elegirEquipo) }
             }
             item {
@@ -136,6 +145,22 @@ fun EjerciciosScreen(
                     }
                 }
             }
+            // Una sola vez arriba de la lista: por qué no hay calorías, o que son aproximadas
+            if (!estado.cargando && estado.error == null && estado.ejercicios.isNotEmpty()) {
+                val aviso = estado.motivoSinRecomendacion
+                    ?: if (estado.ejercicios.any { it.resumen?.caloriasAprox != null }) estado.notaCalorias ?: NOTA_CALORIAS
+                    else null
+                aviso?.let {
+                    item {
+                        Text(
+                            it,
+                            color = if (estado.sinPerfil) PuAccentMid else PuTextMuted,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+                }
+            }
 
             when {
                 estado.cargando -> item { EstadoCarga() }
@@ -153,7 +178,11 @@ fun EjerciciosScreen(
                 }
                 else -> {
                     items(estado.ejercicios, key = { it.id }) { ejercicio ->
-                        TarjetaEjercicio(ejercicio, onClick = { onEjercicioClick(ejercicio.id) })
+                        TarjetaEjercicio(
+                            ejercicio,
+                            textos = textosResumenEjercicio(ejercicio.resumen, estado.sinPerfil),
+                            onClick = { onEjercicioClick(ejercicio.id) }
+                        )
                     }
                     item { PieDeLista(estado, viewModel::reintentarMas) }
                 }
@@ -168,7 +197,8 @@ private fun FilaChips(
     titulo: String,
     opciones: List<String>,
     seleccionada: String?,
-    onElegir: (String?) -> Unit
+    onElegir: (String?) -> Unit,
+    nombre: (String) -> String = ::textoBonito
 ) {
     Column {
         Text(
@@ -183,7 +213,7 @@ private fun FilaChips(
         ) {
             items(opciones) { opcion ->
                 ChipPu(
-                    texto = textoBonito(opcion),
+                    texto = nombre(opcion),
                     seleccionado = opcion == seleccionada,
                     modifier = Modifier.heightIn(min = 48.dp),
                     onClick = { onElegir(if (opcion == seleccionada) null else opcion) }
@@ -194,7 +224,7 @@ private fun FilaChips(
 }
 
 @Composable
-private fun TarjetaEjercicio(ejercicio: Ejercicio, onClick: () -> Unit) {
+private fun TarjetaEjercicio(ejercicio: Ejercicio, textos: TextosResumenEjercicio, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = PuBgCard),
@@ -219,11 +249,38 @@ private fun TarjetaEjercicio(ejercicio: Ejercicio, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(ejercicio.nombre, color = PuTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 Text(
-                    "${textoBonito(ejercicio.musculoPrincipal)} · ${textoBonito(ejercicio.equipo)}",
+                    "${nombreGrupoMuscular(ejercicio.musculoPrincipal)} · ${textoBonito(ejercicio.equipo)}",
                     color = PuTextMuted,
                     fontSize = 13.sp
                 )
                 if (ejercicio.nivel.isNotBlank()) EtiquetaPu(textoBonito(ejercicio.nivel))
+                textos.recomendacion?.let { Text(it, color = PuAccentMid, fontSize = 13.sp) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(
+                        Icons.Default.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = PuAccent,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(textos.calorias, color = PuTextSecondary, fontSize = 12.sp)
+                }
+                textos.precaucion?.let {
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(
+                            Icons.Default.WarningAmber,
+                            contentDescription = "Precaución",
+                            tint = PuAdvertencia,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            it,
+                            color = PuAdvertencia,
+                            fontSize = 12.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         }
     }
