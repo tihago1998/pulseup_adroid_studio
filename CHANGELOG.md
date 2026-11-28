@@ -24,6 +24,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Documentación de la aplicación en docs/README.md.
 - Plan del día: tocar toda la tarjeta de un ejercicio abre su edición (se quita el lápiz; la papelera sigue aparte) y una línea indica "Toca un ejercicio para editarlo".
 - Plan del día: tocar la foto de un ejercicio abre una ventana con sus fotos ("Posición inicial" / "Posición final", deslizables con puntos), "Este ejercicio todavía no tiene fotos" si no tiene, "Reintentar" si falla y "Ver cómo se hace", que abre el detalle completo.
+- APK de release firmado (versión 1.0.0, código 1) que apunta al backend en producción (https://santiago98.pythonanywhere.com, o `pulseup.baseUrl.release` de local.properties); la firma se lee de `keystore.properties` (fuera de git) y sin ese archivo el release se detiene con un mensaje claro.
+- `./gradlew assembleRelease` deja el APK como `app/build/outputs/pulseup/PulseUp-v1.0.0.apk`.
+- README: secciones "Instalación en Android" (para usuarios) y "Generar el APK" (para desarrolladores).
+- El nombre visible de la app pasa a "PulseUp"; el tráfico http solo se permite en debug y el log detallado de las peticiones solo se escribe en debug.
 
 ### Changed
 
