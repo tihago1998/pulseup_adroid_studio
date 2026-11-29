@@ -48,6 +48,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Home: se quita el acceso a Ejercicios (sigue en la barra inferior); Rutinas y Mi perfil físico quedan en una sola fila con dos tarjetas de igual tamaño.
 - Registro y cambio de contraseña siguen la política de contraseñas seguras del backend (8 a 64 caracteres, mayúscula, minúscula, número, carácter especial, sin espacios y sin la parte del correo antes de la @): la lista de requisitos se marca mientras se escribe (ícono y texto), hay botón para mostrar u ocultar la contraseña y el botón de enviar solo se habilita si se cumplen todas.
 - Registro y cambio de contraseña muestran el mensaje del servidor (y marcan las reglas de `reglas_incumplidas`) en lugar de códigos HTTP o textos técnicos; "La contraseña actual es incorrecta" ya no se muestra para cualquier error 400. El inicio de sesión no cambia.
+- Inicio: la frase motivadora pasa a ser una frase de escritores y poetas (10 frases con su autor, guardadas en la app), una por día en orden y la misma todo el día. Se muestra en Lora cursiva (incluida en `res/font`, licencia OFL en `assets/licencias`) de color `PuFrase`, con el autor debajo en `PuFraseAutor`.
+- Inicio: más espacio entre el saludo, la frase, la semana y las tarjetas (28, 32 y 20 dp), y la pantalla se puede desplazar para que nada se corte con letra grande.
 
 ### Removed
 
