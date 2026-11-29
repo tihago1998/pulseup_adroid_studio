@@ -20,7 +20,7 @@ Aplicación móvil nativa para Android que ayuda a las personas a planificar sus
 
 Para usar la app sin Android Studio:
 
-1. En el celular, abre la página de [Releases del repositorio](https://github.com/tihago1998/pulseup_adroid_studio/releases) y descarga el archivo `PulseUp-v1.0.1.apk` de la última versión.
+1. En el celular, abre la página de [Releases del repositorio](https://github.com/tihago1998/pulseup_adroid_studio/releases) y descarga el archivo `PulseUp-v1.1.0.apk` de la última versión.
 2. Abre el archivo descargado. Si Android lo pide, permite **instalar apps de esta fuente** (el navegador o el gestor de archivos con el que lo abriste) y vuelve atrás.
 3. Pulsa **Instalar** y luego **Abrir**. La app aparece como **PulseUp**.
 
@@ -96,7 +96,7 @@ El APK de release se firma con un keystore propio que **no** está en el reposit
    ./gradlew assembleRelease
    ```
 
-4. El APK queda en `app/build/outputs/pulseup/PulseUp-v1.0.1.apk` (la copia de Gradle sigue en `app/build/outputs/apk/release/app-release.apk`).
+4. El APK queda en `app/build/outputs/pulseup/PulseUp-v1.1.0.apk` (la copia de Gradle sigue en `app/build/outputs/apk/release/app-release.apk`).
 
 Sin `keystore.properties` el build de release se detiene con un mensaje que explica qué falta; debug funciona igual que siempre.
 
