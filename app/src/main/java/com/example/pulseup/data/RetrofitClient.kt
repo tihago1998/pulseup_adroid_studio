@@ -12,14 +12,16 @@ import com.example.pulseup.data.remote.PlanApi
 
 object RetrofitClient {
 
-    // La URL del backend viene de local.properties (pulseup.baseUrl).
+    // La URL del backend la pone Gradle: debug lee pulseup.baseUrl y release pulseup.baseUrl.release
+    // (o el servidor de producción). Siempre termina en "/".
     private const val BASE_URL = BuildConfig.BASE_URL
 
     /** URL del backend; los repositorios la usan para completar las rutas de las fotos. */
     val baseUrl: String get() = BASE_URL
 
+    // El detalle de cada petición (con token y contraseñas) solo se escribe en el log en debug.
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
     }
 
     private val okHttpClient = OkHttpClient.Builder()

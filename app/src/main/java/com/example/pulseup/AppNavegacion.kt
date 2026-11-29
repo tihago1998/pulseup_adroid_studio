@@ -15,7 +15,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pulseup.data.Session
 import com.example.pulseup.di.Dependencias
+import com.example.pulseup.domain.model.fraseDelDia
 import com.example.pulseup.domain.model.nombreDiaSemana
+import java.time.LocalDate
 import com.example.pulseup.presentation.ejercicios.CreditosScreen
 import com.example.pulseup.presentation.ejercicios.CreditosViewModel
 import com.example.pulseup.presentation.ejercicios.EjercicioDetalleScreen
@@ -91,7 +93,8 @@ fun AppNavegacion() {
             }
             HomeScreen(
                 nombre = Session.primerNombre,
-                frase = Session.frase,
+                // Frase del día según la fecha del teléfono (cambia a medianoche, en orden)
+                frase = fraseDelDia(LocalDate.now()),
                 viewModel = homeViewModel,
                 planHoy = planHoy,
                 onPlanClick = { navController.navigate("plan") },
@@ -130,7 +133,11 @@ fun AppNavegacion() {
         composable("plan") { entrada ->
             val viewModel: PlanSemanalViewModel = viewModel(
                 factory = fabricaDe {
-                    PlanSemanalViewModel(Dependencias.planRepository, Dependencias.rutinasRepository)
+                    PlanSemanalViewModel(
+                        Dependencias.planRepository,
+                        Dependencias.rutinasRepository,
+                        Dependencias.perfilFisicoRepository
+                    )
                 }
             )
             // Al volver del detalle de un día se recargan sus ejercicios
@@ -154,7 +161,12 @@ fun AppNavegacion() {
             val dia = entrada.arguments?.getInt("dia") ?: 1
             val viewModel: PlanDiaViewModel = viewModel(
                 factory = fabricaDe {
-                    PlanDiaViewModel(Dependencias.planRepository, Dependencias.ejerciciosRepository, dia)
+                    PlanDiaViewModel(
+                        Dependencias.planRepository,
+                        Dependencias.ejerciciosRepository,
+                        dia,
+                        Dependencias.perfilFisicoRepository
+                    )
                 }
             )
             // El catálogo deja aquí el ejercicio elegido para agregarlo a este día
@@ -168,7 +180,8 @@ fun AppNavegacion() {
             PlanDiaScreen(
                 viewModel = viewModel,
                 onVolver = { navController.popBackStack() },
-                onAgregarEjercicio = { navController.navigate("elegirEjercicio/$dia") }
+                onAgregarEjercicio = { navController.navigate("elegirEjercicio/$dia") },
+                onVerEjercicio = { id -> navController.navigate("ejercicio/$id") }
             )
         }
         composable(

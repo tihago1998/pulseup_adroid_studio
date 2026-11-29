@@ -174,16 +174,9 @@ fun EstadoVacio(texto: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Colores de los campos de texto con el estilo oscuro de PulseUp. */
+/**
+ * Colores de los campos de texto con el estilo oscuro de PulseUp. Salen del tema (PulseupTheme), igual
+ * que los de los campos que no los indican: así todos los campos de la app se ven iguales.
+ */
 @Composable
-fun coloresCampoPu(): TextFieldColors = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = PuTextPrimary,
-    unfocusedTextColor = PuTextPrimary,
-    focusedBorderColor = PuAccent,
-    unfocusedBorderColor = PuBorder,
-    cursorColor = PuAccent,
-    focusedLabelColor = PuAccent,
-    unfocusedLabelColor = PuTextMuted,
-    focusedPlaceholderColor = PuTextMuted,
-    unfocusedPlaceholderColor = PuTextMuted
-)
+fun coloresCampoPu(): TextFieldColors = OutlinedTextFieldDefaults.colors()

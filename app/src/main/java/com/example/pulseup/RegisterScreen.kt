@@ -2,16 +2,24 @@ package com.example.pulseup
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pulseup.data.RegisterRequest
 import com.example.pulseup.data.RetrofitClient
+import com.example.pulseup.data.mapper.errorDeContrasena
+import com.example.pulseup.domain.model.ReglaContrasena
+import com.example.pulseup.domain.model.validarContrasena
+import com.example.pulseup.presentation.componentes.CampoContrasena
+import com.example.pulseup.presentation.componentes.RequisitosContrasena
+import com.example.pulseup.presentation.componentes.estadosRequisitos
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -29,9 +37,13 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmarPassword by remember { mutableStateOf("") }
+    var verPassword by remember { mutableStateOf(false) }
     var mensajeError by remember { mutableStateOf("") }
     var cargando by remember { mutableStateOf(false) }
+    // Reglas que el servidor rechazó en el último intento; se limpian al cambiar la contraseña o el correo
+    var reglasServidor by remember { mutableStateOf(emptySet<ReglaContrasena>()) }
 
+    val validacion = validarContrasena(password, email)
     val scope = rememberCoroutineScope()
 
     Box(
@@ -40,7 +52,12 @@ fun RegisterScreen(
             .background(PuBgBase)
             .padding(24.dp)
     ) {
-        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(
                 text = "Crear cuenta",
                 fontSize = 28.sp,
@@ -65,30 +82,36 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    reglasServidor = emptySet()
+                },
                 label = { Text("Correo electrónico") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Contraseña") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+            CampoContrasena(
+                valor = password,
+                onCambio = {
+                    password = it
+                    reglasServidor = emptySet()
+                },
+                etiqueta = "Contraseña",
+                visible = verPassword,
+                onAlternarVisible = { verPassword = !verPassword }
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            RequisitosContrasena(estadosRequisitos(validacion, reglasServidor))
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = confirmarPassword,
-                onValueChange = { confirmarPassword = it },
-                label = { Text("Confirmar contraseña") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+            CampoContrasena(
+                valor = confirmarPassword,
+                onCambio = { confirmarPassword = it },
+                etiqueta = "Confirmar contraseña",
+                visible = verPassword,
+                onAlternarVisible = { verPassword = !verPassword }
             )
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -99,10 +122,6 @@ fun RegisterScreen(
                     // Validaciones básicas ANTES de llamar al backend
                     if (nombre.isBlank() || email.isBlank() || password.isBlank()) {
                         mensajeError = "Completa todos los campos"
-                        return@Button
-                    }
-                    if (password.length < 8) {
-                        mensajeError = "La contraseña debe tener al menos 8 caracteres"
                         return@Button
                     }
                     if (password != confirmarPassword) {
@@ -119,21 +138,29 @@ fun RegisterScreen(
                             if (respuesta.isSuccessful) {
                                 onRegistroExitoso()
                             } else {
-                                mensajeError = when (respuesta.code()) {
-                                    409 -> "Ese correo ya está registrado"
-                                    400 -> "Faltan datos requeridos"
-                                    else -> "Error al registrarse (código ${respuesta.code()})"
-                                }
+                                val error = errorDeContrasena(
+                                    codigo = respuesta.code(),
+                                    cuerpo = respuesta.errorBody()?.string(),
+                                    mensajeGeneral = "No se pudo crear la cuenta. Inténtalo de nuevo.",
+                                    mensajesPorCodigo = mapOf(409 to "Ese correo ya está registrado")
+                                )
+                                mensajeError = error.mensaje
+                                reglasServidor = error.reglas
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            mensajeError = "No se pudo conectar al servidor: ${e.message}"
+                            mensajeError = "No se pudo conectar con el servidor. Revisa tu conexión."
                         } finally {
                             cargando = false
                         }
                     }
                 },
-                enabled = !cargando,
-                modifier = Modifier.fillMaxWidth(),
+                // Solo se puede enviar si la contraseña cumple todas las reglas
+                enabled = !cargando && validacion.valida,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PuAccent,
                     contentColor = PuAccentDark

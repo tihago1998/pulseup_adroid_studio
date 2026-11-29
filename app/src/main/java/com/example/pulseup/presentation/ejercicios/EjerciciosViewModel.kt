@@ -34,8 +34,13 @@ data class CatalogoUiState(
     /** Error de la primera página: se muestra EstadoError con Reintentar. */
     val error: String? = null,
     /** Error al pedir más: la lista se conserva y se ofrece Reintentar al final. */
-    val errorMas: String? = null
+    val errorMas: String? = null,
+    /** Por qué no hay recomendación ni calorías (falta el perfil físico); null si el usuario las tiene. */
+    val motivoSinRecomendacion: String? = null,
+    /** "Estimación aproximada…": se muestra una vez arriba de la lista. */
+    val notaCalorias: String? = null
 ) {
+    val sinPerfil: Boolean get() = motivoSinRecomendacion != null
     val hayMas: Boolean get() = ejercicios.size < total
     val vacio: Boolean get() = !cargando && error == null && ejercicios.isEmpty()
     val conFiltros: Boolean get() = filtro != FiltroCatalogo()
@@ -104,7 +109,13 @@ class EjerciciosViewModel(
             val filtro = _estado.value.filtro
             when (val r = repositorio.buscar(filtro, TAMANO_PAGINA, offset = 0)) {
                 is Resultado.Exito -> _estado.update {
-                    it.copy(cargando = false, ejercicios = r.datos.ejercicios, total = r.datos.total)
+                    it.copy(
+                        cargando = false,
+                        ejercicios = r.datos.ejercicios,
+                        total = r.datos.total,
+                        motivoSinRecomendacion = r.datos.motivoSinRecomendacion,
+                        notaCalorias = r.datos.notaCalorias ?: it.notaCalorias
+                    )
                 }
                 is Resultado.Fallo -> _estado.update { it.copy(cargando = false, error = r.mensaje) }
             }

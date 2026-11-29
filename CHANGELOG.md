@@ -22,6 +22,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - "Agregar a mi plan" en el detalle del ejercicio: hoja "¿Qué día?" con los 7 días, si ya tienen rutina y los avisos de 48 h; un día con aviso pide "Agregar igual". Confirmación con "Ver día".
 - Al crear una rutina, hoja "¿Quieres ponerla en tu plan?" para elegir uno o varios días, con avisos de 48 h y un resumen al terminar.
 - Documentación de la aplicación en docs/README.md.
+- Plan del día: tocar toda la tarjeta de un ejercicio abre su edición (se quita el lápiz; la papelera sigue aparte) y una línea indica "Toca un ejercicio para editarlo".
+- Plan del día: tocar la foto de un ejercicio abre una ventana con sus fotos ("Posición inicial" / "Posición final", deslizables con puntos), "Este ejercicio todavía no tiene fotos" si no tiene, "Reintentar" si falla y "Ver cómo se hace", que abre el detalle completo.
+- APK de release firmado (versión 1.0.0, código 1) que apunta al backend en producción (https://santiago98.pythonanywhere.com, o `pulseup.baseUrl.release` de local.properties); la firma se lee de `keystore.properties` (fuera de git) y sin ese archivo el release se detiene con un mensaje claro.
+- `./gradlew assembleRelease` deja el APK como `app/build/outputs/pulseup/PulseUp-v1.0.0.apk`.
+- README: secciones "Instalación en Android" (para usuarios) y "Generar el APK" (para desarrolladores).
+- El nombre visible de la app pasa a "PulseUp"; el tráfico http solo se permite en debug y el log detallado de las peticiones solo se escribe en debug.
+- Ícono de PulseUp (anillo blanco abierto con una línea de pulso sobre morado #6650A4) en lugar del robot de Android Studio: ícono adaptativo con capa monocromo para los íconos temáticos de Android 13 y PNG de respaldo (cuadrado y redondo) para Android 7.0 y 7.1.
+- Catálogo de ejercicios: cada tarjeta muestra la recomendación breve ("Para ti: 4 × 18 · descanso 1 min"), las calorías aproximadas ("≈ 30 kcal") y la precaución de los ejercicios avanzados, leídas de `recomendacion_resumen`. Sin perfil físico o sin datos para estimar se muestra un texto que lo explica (nunca "0 kcal"), y arriba de la lista el motivo o la nota de que las calorías son aproximadas.
+- Catálogo de ejercicios: los grupos musculares se muestran con tilde (Bíceps, Tríceps, Glúteos, Cuádriceps) sin cambiar el valor que se envía al filtrar.
+- Plan del día: cada ejercicio muestra sus calorías aproximadas en el plan ("≈ 35 kcal", con la llama de la lista) y, junto a los chips de grupo muscular, una insignia "Total del día" con `calorias_dia_aprox` (o la suma de los ejercicios con estimación). Si falta alguno se marca "(parcial)"; sin perfil físico se muestra "Completa tu perfil para ver tus calorías"; nunca "0 kcal". El total se vuelve a leer del backend tras agregar, quitar o editar.
+- Plan semanal: cada día muestra su total de calorías; Calendario: el día cumplido seleccionado muestra las calorías guardadas al marcarlo.
 
 ### Changed
 
@@ -32,6 +43,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - La regla de descanso de 48 h solo avisa: al asignar una rutina se muestran antes los avisos (previsualizar) y se confirma con "Asignar igual"; el backend ya no responde 409.
 - El catálogo ya no marca el nivel por defecto: solo se filtra por nivel si el usuario toca el chip (el nivel sigue visible en cada ejercicio y en la recomendación).
 - `PuRojo` pasa a `ui/theme/Color.kt` y se agrega `PuAdvertencia` para los avisos que no bloquean.
+- Home: el saludo se elige por la hora del teléfono ("Buenos días" de 05:00 a 11:59 y "Buenas tardes" de 12:00 a 18:59, con sol; "Buenas noches" de 19:00 a 04:59, con luna) y el icono va al lado del nombre.
+- Home: la tarjeta "Hoy toca" deja un solo botón, "Plan de entrenamiento" (se quita "Calendario"), y con el día cumplido la segunda línea muestra el nombre de la rutina en vez de repetir el título.
+- Home: se quita el acceso a Ejercicios (sigue en la barra inferior); Rutinas y Mi perfil físico quedan en una sola fila con dos tarjetas de igual tamaño.
+- Registro y cambio de contraseña siguen la política de contraseñas seguras del backend (8 a 64 caracteres, mayúscula, minúscula, número, carácter especial, sin espacios y sin la parte del correo antes de la @): la lista de requisitos se marca mientras se escribe (ícono y texto), hay botón para mostrar u ocultar la contraseña y el botón de enviar solo se habilita si se cumplen todas.
+- Registro y cambio de contraseña muestran el mensaje del servidor (y marcan las reglas de `reglas_incumplidas`) en lugar de códigos HTTP o textos técnicos; "La contraseña actual es incorrecta" ya no se muestra para cualquier error 400. El inicio de sesión no cambia.
+- Inicio: la frase motivadora pasa a ser una frase de escritores y poetas (10 frases con su autor, guardadas en la app), una por día en orden y la misma todo el día. Se muestra en Lora cursiva (incluida en `res/font`, licencia OFL en `assets/licencias`) de color `PuFrase`, con el autor debajo en `PuFraseAutor`.
+- Inicio: más espacio entre el saludo, la frase, la semana y las tarjetas (28, 32 y 20 dp), y la pantalla se puede desplazar para que nada se corte con letra grande.
 
 ### Removed
 
@@ -41,6 +59,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Fixed
 
+- Campos de texto, diálogos y selector de fecha con texto oscuro sobre el fondo oscuro (login, registro, cambio de contraseña, editar datos y otros): el tema de la app ahora es siempre oscuro y usa la paleta Pu, así el texto escrito, las etiquetas, los íconos y los bordes se ven claros y el estado enfocado sigue en el morado de la app.
 - Administración de usuarios: si falla la carga se muestra el error con un botón Reintentar, y los errores al cambiar un rol o eliminar un usuario muestran el mensaje del servidor o de conexión (antes se ocultaban).
 
 ## [1.0.0] - 2026-10-26

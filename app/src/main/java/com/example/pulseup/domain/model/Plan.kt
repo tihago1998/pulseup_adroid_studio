@@ -13,7 +13,9 @@ data class DiaPlan(
     val nombreDia: String,
     val rutina: RutinaPlan?,
     /** Ejercicios de la rutina de ese día (vacío en descanso o si el backend no los manda). */
-    val ejercicios: List<EjercicioPlan> = emptyList()
+    val ejercicios: List<EjercicioPlan> = emptyList(),
+    /** Total del día que manda el backend (calorias_dia_aprox); null = sin estimación. */
+    val caloriasDiaAprox: Int? = null
 ) {
     /** Tiene rutina o ejercicios: asignarle otra rutina los reemplaza. */
     val tieneContenido: Boolean get() = rutina != null || ejercicios.isNotEmpty()
@@ -44,7 +46,9 @@ data class EjercicioPlan(
     val unidad: String,
     val pesoKg: Double?,
     /** 0 en cardio: no se muestra. */
-    val descansoSeg: Int
+    val descansoSeg: Int,
+    /** Calorías aproximadas del backend con estos valores; null = sin estimación. */
+    val caloriasAprox: Int? = null
 )
 
 /** Aviso de la regla de 48 h. Solo informa: el usuario siempre puede continuar. */
@@ -96,7 +100,9 @@ data class DiaCalendario(
     val fecha: String, // YYYY-MM-DD
     val diaSemana: Int,
     val estado: EstadoDia,
-    val rutina: RutinaPlan?
+    val rutina: RutinaPlan?,
+    /** Calorías guardadas al cumplir el día; null en los demás estados o sin estimación. */
+    val caloriasAprox: Int? = null
 )
 
 data class Racha(val actual: Int, val mejor: Int)

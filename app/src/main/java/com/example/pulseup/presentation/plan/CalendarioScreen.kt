@@ -41,6 +41,7 @@ import com.example.pulseup.presentation.componentes.EstadoCarga
 import com.example.pulseup.presentation.componentes.EstadoError
 import com.example.pulseup.presentation.componentes.PantallaPu
 import com.example.pulseup.presentation.componentes.textoBonito
+import com.example.pulseup.presentation.ejercicios.textoCalorias
 import com.example.pulseup.ui.theme.PuBorder
 import com.example.pulseup.ui.theme.PuRojo
 import java.time.LocalDate
@@ -220,6 +221,8 @@ private fun DetalleDia(dia: DiaCalendario) {
         color = PuTextMuted,
         fontSize = 13.sp
     )
+    // Calorías guardadas al cumplir el día (el backend solo las manda en los días cumplidos)
+    dia.caloriasAprox?.let { LineaCalorias(textoCalorias(it)) }
 }
 
 @Composable

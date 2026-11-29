@@ -25,7 +25,8 @@ fun EjercicioDto.aDominio(baseUrl: String = "") = Ejercicio(
     instrucciones = instrucciones.orEmpty(),
     musculoPrincipal = musculoPrincipal?.takeIf { it.isNotBlank() } ?: grupoMuscular.orEmpty(),
     ambientes = ambientes.orEmpty(),
-    imagenMiniatura = urlAbsoluta(baseUrl, imagenMiniatura)
+    imagenMiniatura = urlAbsoluta(baseUrl, imagenMiniatura),
+    resumen = recomendacionResumen?.aDominio()
 )
 
 fun FiltrosResponse.aDominio() = FiltrosCatalogo(

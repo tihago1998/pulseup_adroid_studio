@@ -4,6 +4,8 @@ import com.example.pulseup.data.remote.dto.CreditosResponse
 import com.example.pulseup.data.remote.dto.EjercicioDetalleDto
 import com.example.pulseup.data.remote.dto.EjerciciosListaResponse
 import com.example.pulseup.data.remote.dto.RecomendacionDto
+import com.example.pulseup.data.remote.dto.RecomendacionResumenDto
+import com.example.pulseup.domain.model.ResumenRecomendacion
 import com.example.pulseup.domain.model.CreditoImagenes
 import com.example.pulseup.domain.model.CreditosCatalogo
 import com.example.pulseup.domain.model.EjercicioDetalle
@@ -30,8 +32,25 @@ fun urlAbsoluta(baseUrl: String, ruta: String?): String? {
 /** Lista paginada: se lee "items" y, si no viene, "ejercicios" (mismo contenido). */
 fun EjerciciosListaResponse.aPagina(baseUrl: String): PaginaEjercicios {
     val lista = (items ?: ejercicios).orEmpty().map { it.aDominio(baseUrl) }
-    return PaginaEjercicios(ejercicios = lista, total = total ?: lista.size)
+    return PaginaEjercicios(
+        ejercicios = lista,
+        total = total ?: lista.size,
+        motivoSinRecomendacion = recomendacionMotivo?.takeIf { it.isNotBlank() },
+        notaCalorias = caloriasNota?.takeIf { it.isNotBlank() }
+    )
 }
+
+/** Resumen de la lista. Calorías de 0 o menos se tratan como "sin estimación" (nunca se muestra 0 kcal). */
+fun RecomendacionResumenDto.aDominio() = ResumenRecomendacion(
+    series = series?.takeIf { it > 0 },
+    repeticiones = repeticiones?.takeIf { it.isNotBlank() },
+    unidad = unidad?.takeIf { it.isNotBlank() } ?: "repeticiones",
+    descansoSeg = descansoSeg,
+    pesoKg = pesoKg?.takeIf { it > 0 },
+    nivel = nivel?.takeIf { it.isNotBlank() },
+    caloriasAprox = caloriasAprox?.takeIf { it > 0 },
+    precaucion = precaucion?.takeIf { it.isNotBlank() }
+)
 
 fun RecomendacionDto.aDominio() = RecomendacionEjercicio(
     nivel = nivel.orEmpty(),

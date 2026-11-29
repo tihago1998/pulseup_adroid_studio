@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.pulseup.domain.model.Frase
 import com.example.pulseup.ui.theme.PuBgBase
 import com.example.pulseup.presentation.plan.CalendarioViewModel
 import kotlinx.coroutines.launch
@@ -28,7 +29,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     nombre: String,
-    frase: String,
+    frase: Frase,
     viewModel: HomeViewModel,
     planHoy: CalendarioViewModel,
     onPlanClick: () -> Unit,
@@ -78,13 +79,16 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            // La lista se desplaza: en teléfonos pequeños o con letra grande no se corta nada.
+            // Espacios: 20 dp entre tarjetas; 28 dp saludo-frase y 32 dp frase-semana (con el padding de arriba).
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item { EncabezadoHome(nombre) }
-            item { FraseMotivadora(frase) }
+            item { FraseMotivadora(frase, Modifier.padding(top = 8.dp)) }
             item {
                 TiraSemana(
+                    modifier = Modifier.padding(top = 12.dp),
                     dias = estado.tira,
                     cargando = estado.cargando,
                     error = estado.error,
@@ -94,14 +98,12 @@ fun HomeScreen(
             item {
                 TarjetaPlanHoy(
                     viewModel = planHoy,
-                    onPlanClick = onPlanClick,
-                    onCalendarioClick = onCalendarioClick
+                    onPlanClick = onPlanClick
                 )
             }
             item { TarjetaProgresoSemana(estado.progreso, onPlanClick) }
             item {
                 AccesoEntrenamiento(
-                    onEjerciciosClick = onEjerciciosClick,
                     onRutinasClick = onRutinasClick,
                     onPerfilFisicoClick = onPerfilFisicoClick
                 )

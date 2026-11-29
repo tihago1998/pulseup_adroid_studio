@@ -2,6 +2,8 @@ package com.example.pulseup
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,6 +14,13 @@ import androidx.compose.ui.unit.sp
 import com.example.pulseup.data.ChangePasswordRequest
 import com.example.pulseup.data.RetrofitClient
 import com.example.pulseup.data.Session
+import com.example.pulseup.data.mapper.errorDeContrasena
+import com.example.pulseup.domain.model.ReglaContrasena
+import com.example.pulseup.domain.model.validarContrasena
+import com.example.pulseup.presentation.componentes.CampoContrasena
+import com.example.pulseup.presentation.componentes.RequisitosContrasena
+import com.example.pulseup.presentation.componentes.estadosRequisitos
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -23,9 +32,14 @@ import com.example.pulseup.ui.theme.PuTextPrimary
 fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
     var actual by remember { mutableStateOf("") }
     var nueva by remember { mutableStateOf("") }
+    var verNueva by remember { mutableStateOf(false) }
     var mensaje by remember { mutableStateOf("") }
     var cargando by remember { mutableStateOf(false) }
+    // Reglas que el servidor rechazó en el último intento; se limpian al cambiar la contraseña nueva
+    var reglasServidor by remember { mutableStateOf(emptySet<ReglaContrasena>()) }
 
+    // La regla del correo usa el correo guardado del usuario, igual que el backend
+    val validacion = validarContrasena(nueva, Session.usuario?.email)
     val scope = rememberCoroutineScope()
 
     Box(
@@ -34,7 +48,9 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
             .background(PuBgBase)
             .padding(24.dp)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())) {
             Text("Cambiar contraseña", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = PuTextPrimary)
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -48,20 +64,24 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = nueva,
-                onValueChange = { nueva = it },
-                label = { Text("Nueva contraseña") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+            CampoContrasena(
+                valor = nueva,
+                onCambio = {
+                    nueva = it
+                    reglasServidor = emptySet()
+                },
+                etiqueta = "Nueva contraseña",
+                visible = verNueva,
+                onAlternarVisible = { verNueva = !verNueva }
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            RequisitosContrasena(estadosRequisitos(validacion, reglasServidor))
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
                 onClick = {
-                    if (actual.isBlank() || nueva.isBlank()) {
-                        mensaje = "Completa los dos campos"
+                    if (actual.isBlank()) {
+                        mensaje = "Escribe tu contraseña actual"
                         return@Button
                     }
                     cargando = true
@@ -71,20 +91,32 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
                             val resp = RetrofitClient.api.changePassword(
                                 Session.bearer(), ChangePasswordRequest(current_password = actual, new_password = nueva)
                             )
-                            mensaje = when {
-                                resp.isSuccessful -> "✅ Contraseña cambiada"
-                                resp.code() == 400 -> "❌ La contraseña actual es incorrecta"
-                                else -> "❌ Error (código ${resp.code()})"
+                            if (resp.isSuccessful) {
+                                mensaje = "✅ Contraseña cambiada"
+                            } else {
+                                // 400 sin reglas_incumplidas (contraseña actual incorrecta): el mensaje tal cual
+                                val error = errorDeContrasena(
+                                    codigo = resp.code(),
+                                    cuerpo = resp.errorBody()?.string(),
+                                    mensajeGeneral = "No se pudo cambiar la contraseña. Inténtalo de nuevo."
+                                )
+                                mensaje = error.mensaje
+                                reglasServidor = error.reglas
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            mensaje = "⚠️ ${e.message}"
+                            mensaje = "No se pudo conectar con el servidor. Revisa tu conexión."
                         } finally {
                             cargando = false
                         }
                     }
                 },
-                enabled = !cargando,
-                modifier = Modifier.fillMaxWidth(),
+                // Solo se puede enviar si la contraseña nueva cumple todas las reglas
+                enabled = !cargando && validacion.valida,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = PuAccent, contentColor = PuAccentDark)
             ) {
                 Text(if (cargando) "Actualizando..." else "Actualizar", fontWeight = FontWeight.Medium)
