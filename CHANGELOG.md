@@ -5,6 +5,8 @@ Todos los cambios importantes de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-29
+
 ### Added
 
 - Catálogo de ejercicios con búsqueda y filtros por músculo y equipo, y detalle con instrucciones.
