@@ -21,6 +21,7 @@ import com.example.pulseup.presentation.componentes.CampoContrasena
 import com.example.pulseup.presentation.componentes.RequisitosContrasena
 import com.example.pulseup.presentation.componentes.estadosRequisitos
 import kotlinx.coroutines.CancellationException
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -106,7 +107,7 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            mensaje = "No se pudo conectar con el servidor. Revisa tu conexión."
+                            mensaje = mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

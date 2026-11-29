@@ -20,6 +20,7 @@ import com.example.pulseup.presentation.componentes.CampoContrasena
 import com.example.pulseup.presentation.componentes.RequisitosContrasena
 import com.example.pulseup.presentation.componentes.estadosRequisitos
 import kotlinx.coroutines.CancellationException
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -150,7 +151,7 @@ fun RegisterScreen(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            mensajeError = "No se pudo conectar con el servidor. Revisa tu conexión."
+                            mensajeError = mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

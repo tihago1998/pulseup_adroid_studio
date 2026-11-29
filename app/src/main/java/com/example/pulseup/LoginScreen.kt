@@ -14,6 +14,9 @@ import com.example.pulseup.data.LoginRequest
 import com.example.pulseup.data.RetrofitClient
 import com.example.pulseup.data.Session
 import com.example.pulseup.ui.theme.*
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
+import com.example.pulseup.data.mapper.mensajeErrorLogin
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -92,13 +95,15 @@ fun LoginScreen(
                                     onLoginExitoso()
                                 }
                             } else {
-                                mensajeError = when (respuesta.code()) {
-                                    401 -> "Correo o contraseña incorrectos"
-                                    else -> "Error al iniciar sesión (código ${respuesta.code()})"
-                                }
+                                // 401 y 429 traen el mensaje del servidor ("Correo o contraseña incorrectos",
+                                // "Demasiados intentos..."); 5xx o algo raro: "Algo salió mal..."
+                                mensajeError = mensajeErrorLogin(respuesta.code(), respuesta.errorBody()?.string())
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            mensajeError = "No se pudo conectar al servidor: ${e.message}"
+                            // Sin conexión o respuesta inesperada; nunca el texto interno de la excepción
+                            mensajeError = mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

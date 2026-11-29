@@ -11,6 +11,10 @@ import androidx.compose.ui.unit.sp
 import com.example.pulseup.data.RetrofitClient
 import com.example.pulseup.data.Session
 import com.example.pulseup.data.UpdateProfileRequest
+import com.example.pulseup.data.mapper.MENSAJE_SESION_EXPIRADA
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
+import com.example.pulseup.data.mapper.mensajeErrorServidor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -79,17 +83,23 @@ fun EditProfileScreen(onVolverClick: () -> Unit = {}) {
                             val resp = RetrofitClient.api.updateProfile(
                                 Session.bearer(), UpdateProfileRequest(nombre = nombre, email = email)
                             )
-                            mensaje = when {
-                                resp.isSuccessful -> {
-                                    // Actualizamos también el usuario guardado en la sesión
-                                    resp.body()?.usuario?.let { Session.usuario = it }
-                                    "✅ Perfil actualizado"
-                                }
-                                resp.code() == 409 -> "❌ Ese correo ya está en uso"
-                                else -> "❌ Error (código ${resp.code()})"
+                            mensaje = if (resp.isSuccessful) {
+                                // Actualizamos también el usuario guardado en la sesión
+                                resp.body()?.usuario?.let { Session.usuario = it }
+                                "✅ Perfil actualizado"
+                            } else {
+                                // 4xx: el mensaje del servidor; 5xx o algo raro: "Algo salió mal..."
+                                "❌ " + mensajeErrorServidor(
+                                    codigo = resp.code(),
+                                    cuerpo = resp.errorBody()?.string(),
+                                    porCodigo = mapOf(401 to MENSAJE_SESION_EXPIRADA, 409 to "Ese correo ya está en uso")
+                                )
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            mensaje = "⚠️ ${e.message}"
+                            // Sin conexión o respuesta inesperada; nunca el texto interno de la excepción
+                            mensaje = "⚠️ " + mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }
