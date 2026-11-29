@@ -161,7 +161,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     // DataStore para preferencias (reemplazo de SharedPreferences)
     implementation("androidx.datastore:datastore-preferences:1.0.0")
-    implementation(libs.androidx.espresso.core)
     // Desugaring: soporte de java.time en Android 7 (API 24) y similares
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Testing
