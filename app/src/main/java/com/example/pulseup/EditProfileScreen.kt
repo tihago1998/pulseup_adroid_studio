@@ -1,5 +1,7 @@
 package com.example.pulseup
 
+import com.example.pulseup.domain.model.normalizarCorreo
+import com.example.pulseup.domain.model.validarCorreo
 import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -78,12 +80,17 @@ fun EditProfileScreen(onVolverClick: () -> Unit = {}) {
                         mensaje = "Completa los dos campos"
                         return@Button
                     }
+                    // Formato del correo (algo@algo.algo, de 5 a 254 caracteres, sin espacios en los extremos)
+                    validarCorreo(email)?.let {
+                        mensaje = it
+                        return@Button
+                    }
                     cargando = true
                     mensaje = ""
                     scope.launch {
                         try {
                             val resp = RetrofitClient.api.updateProfile(
-                                Session.bearer(), UpdateProfileRequest(nombre = nombre, email = email)
+                                Session.bearer(), UpdateProfileRequest(nombre = nombre, email = normalizarCorreo(email))
                             )
                             mensaje = if (resp.isSuccessful) {
                                 // Actualizamos también el usuario guardado en la sesión

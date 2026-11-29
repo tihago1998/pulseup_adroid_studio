@@ -1,5 +1,7 @@
 package com.example.pulseup
 
+import com.example.pulseup.domain.model.normalizarCorreo
+import com.example.pulseup.domain.model.validarCorreo
 import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -127,6 +129,11 @@ fun RegisterScreen(
                         mensajeError = "Completa todos los campos"
                         return@Button
                     }
+                    // Formato del correo (algo@algo.algo, de 5 a 254 caracteres, sin espacios en los extremos)
+                    validarCorreo(email)?.let {
+                        mensajeError = it
+                        return@Button
+                    }
                     if (password != confirmarPassword) {
                         mensajeError = "Las contraseñas no coinciden"
                         return@Button
@@ -136,7 +143,7 @@ fun RegisterScreen(
                     scope.launch {
                         try {
                             val respuesta = RetrofitClient.api.register(
-                                RegisterRequest(nombre = nombre, email = email, password = password)
+                                RegisterRequest(nombre = nombre, email = normalizarCorreo(email), password = password)
                             )
                             if (respuesta.isSuccessful) {
                                 onRegistroExitoso()
