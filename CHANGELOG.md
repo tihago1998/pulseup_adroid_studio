@@ -57,6 +57,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Fixed
 
+- Campos de texto, diálogos y selector de fecha con texto oscuro sobre el fondo oscuro (login, registro, cambio de contraseña, editar datos y otros): el tema de la app ahora es siempre oscuro y usa la paleta Pu, así el texto escrito, las etiquetas, los íconos y los bordes se ven claros y el estado enfocado sigue en el morado de la app.
 - Administración de usuarios: si falla la carga se muestra el error con un botón Reintentar, y los errores al cambiar un rol o eliminar un usuario muestran el mensaje del servidor o de conexión (antes se ocultaban).
 
 ## [1.0.0] - 2026-10-26
