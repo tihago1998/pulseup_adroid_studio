@@ -42,6 +42,7 @@ import com.example.pulseup.presentation.componentes.EtiquetaPu
 import com.example.pulseup.presentation.componentes.ImagenRemota
 import com.example.pulseup.presentation.componentes.PantallaPu
 import com.example.pulseup.presentation.componentes.textoBonito
+import com.example.pulseup.presentation.ejercicios.TEXTO_SIN_PERFIL_CALORIAS
 import com.example.pulseup.presentation.ejercicios.textoSeriesPlan
 import com.example.pulseup.ui.theme.PuTextSecondary
 import com.example.pulseup.ui.theme.PuBorder
@@ -72,6 +73,9 @@ fun PlanSemanalScreen(
                         fontSize = 13.sp
                     )
                 }
+                if (estado.sinPerfil && estado.dias.any { it.ejercicios.isNotEmpty() }) {
+                    item { LineaCalorias(TEXTO_SIN_PERFIL_CALORIAS) }
+                }
                 if (estado.guardando) {
                     item { Text("Guardando...", color = PuTextMuted, fontSize = 14.sp) }
                 }
@@ -79,6 +83,7 @@ fun PlanSemanalScreen(
                 items(estado.dias, key = { it.diaSemana }) { dia ->
                     TarjetaDia(
                         dia = dia,
+                        calorias = textoCaloriasDiaSemana(dia, estado.sinPerfil),
                         onClick = { onDiaClick(dia.diaSemana) },
                         onElegirRutina = { viewModel.abrirSelector(dia.diaSemana) }
                     )
@@ -118,7 +123,7 @@ fun PlanSemanalScreen(
 }
 
 @Composable
-private fun TarjetaDia(dia: DiaPlan, onClick: () -> Unit, onElegirRutina: () -> Unit) {
+private fun TarjetaDia(dia: DiaPlan, calorias: String?, onClick: () -> Unit, onElegirRutina: () -> Unit) {
     val rutina = dia.rutina
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -147,6 +152,8 @@ private fun TarjetaDia(dia: DiaPlan, onClick: () -> Unit, onElegirRutina: () -> 
                 }
             }
             dia.ejercicios.forEach { e -> FilaEjercicio(e) }
+            // Total del día (del backend o suma de los ejercicios con estimación)
+            calorias?.let { LineaCalorias("$it en el día") }
         }
     }
 }

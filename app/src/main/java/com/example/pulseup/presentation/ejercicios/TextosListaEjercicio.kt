@@ -27,17 +27,23 @@ fun textosResumenEjercicio(resumen: ResumenRecomendacion?, sinPerfil: Boolean): 
     if (resumen == null) {
         return TextosResumenEjercicio(
             recomendacion = null,
-            calorias = if (sinPerfil) "Completa tu perfil para ver tus calorías"
+            calorias = if (sinPerfil) TEXTO_SIN_PERFIL_CALORIAS
             else "Aún no hay recomendación para este ejercicio",
             precaucion = null
         )
     }
     return TextosResumenEjercicio(
         recomendacion = textoRecomendacionBreve(resumen),
-        calorias = resumen.caloriasAprox?.let { "≈ $it kcal" } ?: "Calorías: sin estimación para este ejercicio",
+        calorias = resumen.caloriasAprox?.let(::textoCalorias) ?: "Calorías: sin estimación para este ejercicio",
         precaucion = resumen.precaucion
     )
 }
+
+/** 30 -> "≈ 30 kcal". Formato único de calorías (lista, plan y calendario). */
+fun textoCalorias(kcal: Int): String = "≈ $kcal kcal"
+
+/** Texto amable cuando falta el perfil físico (mismo en la lista y en el plan). */
+const val TEXTO_SIN_PERFIL_CALORIAS = "Completa tu perfil para ver tus calorías"
 
 /** "Para ti: 4 × 18 · 40 kg · descanso 1 min"; null si faltan las series o las repeticiones. */
 fun textoRecomendacionBreve(r: ResumenRecomendacion): String? {

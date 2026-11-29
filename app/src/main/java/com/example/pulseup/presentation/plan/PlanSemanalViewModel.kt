@@ -8,6 +8,7 @@ import com.example.pulseup.domain.model.DiaPlan
 import com.example.pulseup.domain.model.Rutina
 import com.example.pulseup.domain.model.nombreDiaSemana
 import com.example.pulseup.domain.model.sinLasDelPlan
+import com.example.pulseup.domain.repository.PerfilFisicoRepository
 import com.example.pulseup.domain.repository.PlanRepository
 import com.example.pulseup.domain.repository.RutinasRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,12 +42,25 @@ data class PlanSemanalUiState(
     val porReemplazar: ReemplazoPorConfirmar? = null,
     val porConfirmar: AsignacionPorConfirmar? = null,
     /** Resultado del último cambio: guardado, avisos de 48 h o error. */
-    val notas: List<Nota> = emptyList()
+    val notas: List<Nota> = emptyList(),
+    /** true solo si se confirmó que el usuario no tiene perfil físico. */
+    val sinPerfil: Boolean = false
 )
+
+/**
+ * Total de calorías de un día en la vista semanal: "≈ 180 kcal", "≈ 150 kcal (parcial)" o
+ * "Sin estimación de calorías". Null sin ejercicios o sin perfil (lo explica una sola línea arriba).
+ */
+fun textoCaloriasDiaSemana(dia: DiaPlan, sinPerfil: Boolean): String? {
+    val total = totalCaloriasDia(dia.ejercicios.map { it.caloriasAprox }, dia.caloriasDiaAprox, sinPerfil)
+    return if (total is TotalCalorias.SinPerfil) null else textoTotalCalorias(total)
+}
 
 class PlanSemanalViewModel(
     private val plan: PlanRepository,
-    private val rutinas: RutinasRepository
+    private val rutinas: RutinasRepository,
+    /** Para saber si falta el perfil físico (sin él no hay calorías). null = no se consulta. */
+    private val perfil: PerfilFisicoRepository? = null
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(PlanSemanalUiState())
@@ -54,6 +68,12 @@ class PlanSemanalViewModel(
 
     init {
         cargar()
+        perfil?.let { repo ->
+            viewModelScope.launch {
+                val r = repo.obtener()
+                if (r is Resultado.Exito) _estado.update { it.copy(sinPerfil = r.datos == null) }
+            }
+        }
     }
 
     fun cargar() {

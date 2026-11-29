@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -95,7 +97,8 @@ fun PlanDiaScreen(
                         habilitada = !estado.ocupado,
                         onEditar = { viewModel.abrirEdicion(e) },
                         onQuitar = { viewModel.pedirQuitar(e) },
-                        onVerFotos = { viewModel.abrirFotos(e) }
+                        onVerFotos = { viewModel.abrirFotos(e) },
+                        calorias = textoCaloriasEjercicio(e.caloriasAprox, estado.sinPerfil)
                     )
                 }
                 item {
@@ -171,6 +174,7 @@ fun PlanDiaScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Encabezado(estado: PlanDiaUiState) {
     val rutina = estado.dia?.rutina
@@ -183,8 +187,24 @@ private fun Encabezado(estado: PlanDiaUiState) {
             )
         } else {
             Text(rutina.nombre, color = PuTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                rutina.gruposMusculares.forEach { EtiquetaPu(textoBonito(it)) }
+            val chips: @Composable () -> Unit = {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    rutina.gruposMusculares.forEach { EtiquetaPu(textoBonito(it)) }
+                }
+            }
+            // Total del día a la derecha de los chips (o debajo si no cabe); sin ejercicios no se muestra
+            val total = textoTotalCalorias(estado.totalCalorias)
+            if (total != null) {
+                FilaChipsConInsignia(
+                    chips = chips,
+                    insignia = { InsigniaCalorias(total) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                chips()
             }
             Text("Toca un ejercicio para editarlo", color = PuTextMuted, fontSize = 12.sp)
         }
@@ -201,7 +221,9 @@ fun TarjetaEjercicioPlan(
     habilitada: Boolean,
     onEditar: () -> Unit,
     onQuitar: () -> Unit,
-    onVerFotos: () -> Unit
+    onVerFotos: () -> Unit,
+    /** "≈ 30 kcal", "Sin estimación de calorías" o null (sin perfil: lo explica la insignia del día). */
+    calorias: String? = null
 ) {
     val forma = RoundedCornerShape(12.dp)
     Card(
@@ -232,6 +254,7 @@ fun TarjetaEjercicioPlan(
                 Text(e.nombre, color = PuTextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Text(textoSeriesPlan(e.series, e.repeticiones, e.unidad, e.pesoKg), color = PuAccentMid, fontSize = 14.sp)
                 textoDescansoPlan(e.descansoSeg)?.let { Text(it, color = PuTextMuted, fontSize = 12.sp) }
+                calorias?.let { LineaCalorias(it) }
             }
             IconButton(onClick = onQuitar, enabled = habilitada) {
                 Icon(Icons.Default.Delete, contentDescription = "Quitar ${e.nombre}", tint = PuTextMuted)
