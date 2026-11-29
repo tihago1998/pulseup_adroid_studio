@@ -9,6 +9,7 @@ import com.example.pulseup.domain.model.ImagenEjercicio
 import com.example.pulseup.domain.model.MAX_EJERCICIOS_POR_DIA
 import com.example.pulseup.domain.model.nombreDiaSemana
 import com.example.pulseup.domain.repository.EjerciciosRepository
+import com.example.pulseup.domain.repository.PerfilFisicoRepository
 import com.example.pulseup.domain.repository.PlanRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,11 +30,16 @@ data class PlanDiaUiState(
     val ocupado: Boolean = false,
     val notas: List<Nota> = emptyList(),
     /** Ventana con las fotos de un ejercicio; null = cerrada. */
-    val fotos: FotosEjercicio? = null
+    val fotos: FotosEjercicio? = null,
+    /** true solo si se confirmó que el usuario no tiene perfil físico (sin él no hay calorías). */
+    val sinPerfil: Boolean = false
 ) {
     val nombreDia: String get() = dia?.nombreDia?.ifBlank { null } ?: nombreDiaSemana(diaSemana)
     val ejercicios: List<EjercicioPlan> get() = dia?.ejercicios.orEmpty()
     val lleno: Boolean get() = ejercicios.size >= MAX_EJERCICIOS_POR_DIA
+    /** Total del día: el del backend (calorias_dia_aprox) o la suma de los ejercicios con estimación. */
+    val totalCalorias: TotalCalorias
+        get() = totalCaloriasDia(ejercicios.map { it.caloriasAprox }, dia?.caloriasDiaAprox, sinPerfil)
 }
 
 /** Fotos de un ejercicio del plan, traídas de GET api/ejercicios/{id}. */
@@ -54,7 +60,9 @@ data class FotosEjercicio(
 class PlanDiaViewModel(
     private val plan: PlanRepository,
     private val ejercicios: EjerciciosRepository,
-    private val diaSemana: Int
+    private val diaSemana: Int,
+    /** Para saber si falta el perfil físico (el plan no lo dice). null = no se consulta. */
+    private val perfil: PerfilFisicoRepository? = null
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(PlanDiaUiState(diaSemana))
@@ -62,6 +70,16 @@ class PlanDiaViewModel(
 
     init {
         cargar()
+        revisarPerfil()
+    }
+
+    /** Sin perfil físico el backend no estima calorías: la insignia lo explica. Si falla, no se asume nada. */
+    private fun revisarPerfil() {
+        val repo = perfil ?: return
+        viewModelScope.launch {
+            val r = repo.obtener()
+            if (r is Resultado.Exito) _estado.update { it.copy(sinPerfil = r.datos == null) }
+        }
     }
 
     fun cargar() {

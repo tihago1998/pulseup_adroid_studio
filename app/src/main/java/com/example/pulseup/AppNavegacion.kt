@@ -130,7 +130,11 @@ fun AppNavegacion() {
         composable("plan") { entrada ->
             val viewModel: PlanSemanalViewModel = viewModel(
                 factory = fabricaDe {
-                    PlanSemanalViewModel(Dependencias.planRepository, Dependencias.rutinasRepository)
+                    PlanSemanalViewModel(
+                        Dependencias.planRepository,
+                        Dependencias.rutinasRepository,
+                        Dependencias.perfilFisicoRepository
+                    )
                 }
             )
             // Al volver del detalle de un día se recargan sus ejercicios
@@ -154,7 +158,12 @@ fun AppNavegacion() {
             val dia = entrada.arguments?.getInt("dia") ?: 1
             val viewModel: PlanDiaViewModel = viewModel(
                 factory = fabricaDe {
-                    PlanDiaViewModel(Dependencias.planRepository, Dependencias.ejerciciosRepository, dia)
+                    PlanDiaViewModel(
+                        Dependencias.planRepository,
+                        Dependencias.ejerciciosRepository,
+                        dia,
+                        Dependencias.perfilFisicoRepository
+                    )
                 }
             )
             // El catálogo deja aquí el ejercicio elegido para agregarlo a este día

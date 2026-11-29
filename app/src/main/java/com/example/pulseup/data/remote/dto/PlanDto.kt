@@ -21,14 +21,18 @@ data class EjercicioPlanDto(
     val repeticiones: String?,
     val unidad: String?,
     @SerializedName("peso_kg") val pesoKg: Double?,
-    @SerializedName("descanso_seg") val descansoSeg: Int?
+    @SerializedName("descanso_seg") val descansoSeg: Int?,
+    /** Calorías aproximadas con SUS valores del plan; null sin perfil físico o sin MET. */
+    @SerializedName("calorias_aprox") val caloriasAprox: Int? = null
 )
 
 data class DiaPlanDto(
     @SerializedName("dia_semana") val diaSemana: Int?,
     @SerializedName("nombre_dia") val nombreDia: String?,
     val rutina: RutinaPlanDto?,
-    val ejercicios: List<EjercicioPlanDto>? = null
+    val ejercicios: List<EjercicioPlanDto>? = null,
+    /** Suma de los ejercicios que se pudieron estimar; null sin perfil, sin estimaciones o en descanso. */
+    @SerializedName("calorias_dia_aprox") val caloriasDiaAprox: Int? = null
 )
 
 data class PlanResponse(val plan: List<DiaPlanDto>?)
@@ -105,7 +109,9 @@ data class DiaCalendarioDto(
     @SerializedName("dia_semana") val diaSemana: Int?,
     val estado: String?,
     val fecha: String?,
-    val rutina: RutinaPlanDto?
+    val rutina: RutinaPlanDto?,
+    /** Lo guardado al marcar el día como cumplido; null en los demás estados. */
+    @SerializedName("calorias_aprox") val caloriasAprox: Int? = null
 )
 
 data class RachaDto(val actual: Int?, val mejor: Int?)
