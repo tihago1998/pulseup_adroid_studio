@@ -19,9 +19,12 @@ object RetrofitClient {
     /** URL del backend; los repositorios la usan para completar las rutas de las fotos. */
     val baseUrl: String get() = BASE_URL
 
-    // El detalle de cada petición (con token y contraseñas) solo se escribe en el log en debug.
+    // Log de las peticiones solo en debug y sin datos sensibles: nivel HEADERS (método, URL, código y
+    // encabezados, nunca los cuerpos, que llevan contraseñas) y el token de Authorization tapado.
+    // En release no se escribe nada.
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.HEADERS else HttpLoggingInterceptor.Level.NONE
+        redactHeader("Authorization")
     }
 
     private val okHttpClient = OkHttpClient.Builder()
