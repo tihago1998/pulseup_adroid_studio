@@ -33,6 +33,15 @@ import com.example.pulseup.ui.theme.PuRojo
 import com.example.pulseup.ui.theme.PuTextMuted
 import com.example.pulseup.ui.theme.PuTextPrimary
 
+/**
+ * Teclado de contraseña sin autocorrección: Android no sugiere ni aprende lo que se escribe
+ * (KeyboardType.Password ya pide a Gboard y otros que no lo guarden en su diccionario).
+ */
+val TECLADO_CONTRASENA = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
+
+/** Teclado de correo (con @ a mano) sin autocorrección ni mayúscula inicial. */
+val TECLADO_CORREO = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false)
+
 /** Campo de contraseña con el botón para mostrarla u ocultarla. */
 @Composable
 fun CampoContrasena(
@@ -49,7 +58,7 @@ fun CampoContrasena(
         label = { Text(etiqueta) },
         singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions = TECLADO_CONTRASENA,
         trailingIcon = {
             IconButton(onClick = onAlternarVisible) {
                 Icon(

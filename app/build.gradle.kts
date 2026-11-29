@@ -152,8 +152,8 @@ dependencies {
     // ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     // Retrofit para API
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
     // Coil: carga de las fotos de los ejercicios
     implementation(libs.coil.compose)
@@ -161,7 +161,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     // DataStore para preferencias (reemplazo de SharedPreferences)
     implementation("androidx.datastore:datastore-preferences:1.0.0")
-    implementation(libs.androidx.espresso.core)
     // Desugaring: soporte de java.time en Android 7 (API 24) y similares
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Testing

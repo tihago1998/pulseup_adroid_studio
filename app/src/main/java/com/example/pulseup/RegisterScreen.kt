@@ -1,5 +1,8 @@
 package com.example.pulseup
 
+import com.example.pulseup.domain.model.normalizarCorreo
+import com.example.pulseup.domain.model.validarCorreo
+import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +23,7 @@ import com.example.pulseup.presentation.componentes.CampoContrasena
 import com.example.pulseup.presentation.componentes.RequisitosContrasena
 import com.example.pulseup.presentation.componentes.estadosRequisitos
 import kotlinx.coroutines.CancellationException
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -88,6 +92,7 @@ fun RegisterScreen(
                 },
                 label = { Text("Correo electrónico") },
                 singleLine = true,
+                keyboardOptions = TECLADO_CORREO,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -124,6 +129,11 @@ fun RegisterScreen(
                         mensajeError = "Completa todos los campos"
                         return@Button
                     }
+                    // Formato del correo (algo@algo.algo, de 5 a 254 caracteres, sin espacios en los extremos)
+                    validarCorreo(email)?.let {
+                        mensajeError = it
+                        return@Button
+                    }
                     if (password != confirmarPassword) {
                         mensajeError = "Las contraseñas no coinciden"
                         return@Button
@@ -133,7 +143,7 @@ fun RegisterScreen(
                     scope.launch {
                         try {
                             val respuesta = RetrofitClient.api.register(
-                                RegisterRequest(nombre = nombre, email = email, password = password)
+                                RegisterRequest(nombre = nombre, email = normalizarCorreo(email), password = password)
                             )
                             if (respuesta.isSuccessful) {
                                 onRegistroExitoso()
@@ -150,7 +160,7 @@ fun RegisterScreen(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            mensajeError = "No se pudo conectar con el servidor. Revisa tu conexión."
+                            mensajeError = mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

@@ -1,5 +1,6 @@
 package com.example.pulseup
 
+import com.example.pulseup.presentation.componentes.TECLADO_CONTRASENA
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +22,7 @@ import com.example.pulseup.presentation.componentes.CampoContrasena
 import com.example.pulseup.presentation.componentes.RequisitosContrasena
 import com.example.pulseup.presentation.componentes.estadosRequisitos
 import kotlinx.coroutines.CancellationException
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -60,6 +62,7 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
                 label = { Text("Contraseña actual") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = TECLADO_CONTRASENA,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -106,7 +109,7 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            mensaje = "No se pudo conectar con el servidor. Revisa tu conexión."
+                            mensaje = mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

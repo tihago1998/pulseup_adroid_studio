@@ -14,6 +14,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Usuarios del sistema: resumen por persona ("N personas" y "X SuperAdmin · Y Admin · Z Usuario", cada persona una vez por su rol más alto), etiqueta de rol con color, "Tu cuenta" en la tarjeta propia, confirmación antes de eliminar o de cambiar un rol, espacio de la barra de estado arriba y mensajes sin espacios dobles.
 - Plan del día y detalle del ejercicio: los grupos musculares se muestran con tilde (Tríceps, Glúteos, Cuádriceps), igual que en la lista, sin cambiar el valor que se envía al servidor.
 
+### Security
+
+- Retrofit y converter-gson pasan a 2.11.0, que trae Gson 2.10.1 (antes 2.8.5, con la vulnerabilidad CVE-2022-25647).
+- Las contraseñas usan un teclado de contraseña sin autocorrección, así el teclado no las sugiere ni las aprende; los correos usan el teclado de correo.
+- Los errores muestran el mensaje del servidor cuando es un error de la petición (incluido "Demasiados intentos"), "Algo salió mal. Inténtalo de nuevo en un momento." si falla el servidor y "Sin conexión. Revisa tu internet e inténtalo de nuevo." sin red; ya no se ven textos internos de excepciones ni "código 500".
+- Copia de seguridad desactivada (`android:allowBackup="false"`) y reglas que excluyen todos los datos de la copia en la nube y de la transferencia entre dispositivos.
+- El log de peticiones del build de debug ya no escribe los cuerpos (con contraseñas) ni el token de `Authorization`; el release sigue sin log.
+- Espresso sale del APK de release (solo se usa en las pruebas instrumentadas).
+- Registro y Editar datos validan el formato del correo antes de enviarlo (algo@algo.algo, de 5 a 254 caracteres); el inicio de sesión solo pide que no esté vacío.
+
 ## [1.0.1] - 2026-11-29
 
 ### Added

@@ -1,5 +1,7 @@
 package com.example.pulseup
 
+import com.example.pulseup.presentation.componentes.TECLADO_CONTRASENA
+import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -14,6 +16,9 @@ import com.example.pulseup.data.LoginRequest
 import com.example.pulseup.data.RetrofitClient
 import com.example.pulseup.data.Session
 import com.example.pulseup.ui.theme.*
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
+import com.example.pulseup.data.mapper.mensajeErrorLogin
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -59,6 +64,7 @@ fun LoginScreen(
                 onValueChange = { email = it },
                 label = { Text("Correo electrónico") },
                 singleLine = true,
+                keyboardOptions = TECLADO_CORREO,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -69,6 +75,7 @@ fun LoginScreen(
                 label = { Text("Contraseña") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = TECLADO_CONTRASENA,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(20.dp))
@@ -92,13 +99,15 @@ fun LoginScreen(
                                     onLoginExitoso()
                                 }
                             } else {
-                                mensajeError = when (respuesta.code()) {
-                                    401 -> "Correo o contraseña incorrectos"
-                                    else -> "Error al iniciar sesión (código ${respuesta.code()})"
-                                }
+                                // 401 y 429 traen el mensaje del servidor ("Correo o contraseña incorrectos",
+                                // "Demasiados intentos..."); 5xx o algo raro: "Algo salió mal..."
+                                mensajeError = mensajeErrorLogin(respuesta.code(), respuesta.errorBody()?.string())
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            mensajeError = "No se pudo conectar al servidor: ${e.message}"
+                            // Sin conexión o respuesta inesperada; nunca el texto interno de la excepción
+                            mensajeError = mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

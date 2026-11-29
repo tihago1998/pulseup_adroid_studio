@@ -1,5 +1,8 @@
 package com.example.pulseup
 
+import com.example.pulseup.domain.model.normalizarCorreo
+import com.example.pulseup.domain.model.validarCorreo
+import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -11,6 +14,10 @@ import androidx.compose.ui.unit.sp
 import com.example.pulseup.data.RetrofitClient
 import com.example.pulseup.data.Session
 import com.example.pulseup.data.UpdateProfileRequest
+import com.example.pulseup.data.mapper.MENSAJE_SESION_EXPIRADA
+import com.example.pulseup.data.mapper.mensajeDeExcepcion
+import com.example.pulseup.data.mapper.mensajeErrorServidor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.example.pulseup.ui.theme.PuAccent
 import com.example.pulseup.ui.theme.PuAccentDark
@@ -62,6 +69,7 @@ fun EditProfileScreen(onVolverClick: () -> Unit = {}) {
                 onValueChange = { email = it },
                 label = { Text("Email") },
                 singleLine = true,
+                keyboardOptions = TECLADO_CORREO,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(24.dp))
@@ -72,24 +80,35 @@ fun EditProfileScreen(onVolverClick: () -> Unit = {}) {
                         mensaje = "Completa los dos campos"
                         return@Button
                     }
+                    // Formato del correo (algo@algo.algo, de 5 a 254 caracteres, sin espacios en los extremos)
+                    validarCorreo(email)?.let {
+                        mensaje = it
+                        return@Button
+                    }
                     cargando = true
                     mensaje = ""
                     scope.launch {
                         try {
                             val resp = RetrofitClient.api.updateProfile(
-                                Session.bearer(), UpdateProfileRequest(nombre = nombre, email = email)
+                                Session.bearer(), UpdateProfileRequest(nombre = nombre, email = normalizarCorreo(email))
                             )
-                            mensaje = when {
-                                resp.isSuccessful -> {
-                                    // Actualizamos también el usuario guardado en la sesión
-                                    resp.body()?.usuario?.let { Session.usuario = it }
-                                    "✅ Perfil actualizado"
-                                }
-                                resp.code() == 409 -> "❌ Ese correo ya está en uso"
-                                else -> "❌ Error (código ${resp.code()})"
+                            mensaje = if (resp.isSuccessful) {
+                                // Actualizamos también el usuario guardado en la sesión
+                                resp.body()?.usuario?.let { Session.usuario = it }
+                                "✅ Perfil actualizado"
+                            } else {
+                                // 4xx: el mensaje del servidor; 5xx o algo raro: "Algo salió mal..."
+                                "❌ " + mensajeErrorServidor(
+                                    codigo = resp.code(),
+                                    cuerpo = resp.errorBody()?.string(),
+                                    porCodigo = mapOf(401 to MENSAJE_SESION_EXPIRADA, 409 to "Ese correo ya está en uso")
+                                )
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            mensaje = "⚠️ ${e.message}"
+                            // Sin conexión o respuesta inesperada; nunca el texto interno de la excepción
+                            mensaje = "⚠️ " + mensajeDeExcepcion(e)
                         } finally {
                             cargando = false
                         }

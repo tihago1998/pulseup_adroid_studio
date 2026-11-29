@@ -1,5 +1,6 @@
 package com.example.pulseup.data
 
+import com.example.pulseup.data.mapper.MENSAJE_ALGO_SALIO_MAL
 import com.example.pulseup.data.mapper.errorDeContrasena
 import com.example.pulseup.domain.model.ReglaContrasena
 import com.example.pulseup.domain.model.validarContrasena
@@ -37,10 +38,13 @@ class ErrorContrasenaMapperTest {
     }
 
     @Test
-    fun `cuerpo vacio o que no es json usa el mensaje general sin codigo`() {
+    fun `4xx sin mensaje usa el general y 5xx dice algo salio mal sin codigo`() {
         assertEquals(general, errorDeContrasena(400, null, general).mensaje)
-        assertEquals(general, errorDeContrasena(500, "<html>Internal Server Error</html>", general).mensaje)
-        assertEquals(general, errorDeContrasena(502, """{"error":""}""", general).mensaje)
+        // Desde fix/seguridad-app-1 un 5xx muestra el mensaje común, no el general de la pantalla
+        assertEquals(MENSAJE_ALGO_SALIO_MAL, errorDeContrasena(500, "<html>Internal Server Error</html>", general).mensaje)
+        assertEquals(MENSAJE_ALGO_SALIO_MAL, errorDeContrasena(502, """{"error":""}""", general).mensaje)
+        // Aunque un 5xx traiga "error", no se muestra (puede ser un texto interno)
+        assertEquals(MENSAJE_ALGO_SALIO_MAL, errorDeContrasena(500, """{"error":"KeyError: 'email'"}""", general).mensaje)
     }
 
     @Test
