@@ -1,5 +1,6 @@
 package com.example.pulseup
 
+import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -89,6 +90,7 @@ fun RegisterScreen(
                 },
                 label = { Text("Correo electrónico") },
                 singleLine = true,
+                keyboardOptions = TECLADO_CORREO,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))

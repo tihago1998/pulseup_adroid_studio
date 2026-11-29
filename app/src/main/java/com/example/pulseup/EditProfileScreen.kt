@@ -1,5 +1,6 @@
 package com.example.pulseup
 
+import com.example.pulseup.presentation.componentes.TECLADO_CORREO
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -66,6 +67,7 @@ fun EditProfileScreen(onVolverClick: () -> Unit = {}) {
                 onValueChange = { email = it },
                 label = { Text("Email") },
                 singleLine = true,
+                keyboardOptions = TECLADO_CORREO,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(24.dp))

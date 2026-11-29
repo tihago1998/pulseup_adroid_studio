@@ -1,5 +1,6 @@
 package com.example.pulseup
 
+import com.example.pulseup.presentation.componentes.TECLADO_CONTRASENA
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -61,6 +62,7 @@ fun ChangePasswordScreen(onVolverClick: () -> Unit = {}) {
                 label = { Text("Contraseña actual") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = TECLADO_CONTRASENA,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
