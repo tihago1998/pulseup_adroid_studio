@@ -35,6 +35,7 @@ fun HomeScreen(
     onPlanClick: () -> Unit,
     onCalendarioClick: () -> Unit,
     onEjerciciosClick: () -> Unit,
+    onBienestarClick: () -> Unit,
     onRutinasClick: () -> Unit,
     onPerfilFisicoClick: () -> Unit,
     onEditarPerfilClick: () -> Unit,
@@ -70,6 +71,7 @@ fun HomeScreen(
                 onInicioClick = { scope.launch { lista.animateScrollToItem(0) } },
                 onCalendarioClick = onCalendarioClick,
                 onEjerciciosClick = onEjerciciosClick,
+                onBienestarClick = onBienestarClick,
                 onPerfilClick = { mostrarMenu = true }
             )
         }

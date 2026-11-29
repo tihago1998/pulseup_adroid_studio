@@ -57,7 +57,7 @@ import com.example.pulseup.presentation.componentes.GaleriaFotos
 import com.example.pulseup.presentation.componentes.ImagenRemota
 import com.example.pulseup.presentation.componentes.PantallaPu
 import com.example.pulseup.presentation.componentes.coloresCampoPu
-import com.example.pulseup.presentation.componentes.textoBonito
+import com.example.pulseup.presentation.ejercicios.nombreGrupoMuscular
 import com.example.pulseup.presentation.ejercicios.textoDescansoPlan
 import com.example.pulseup.presentation.ejercicios.textoSeriesPlan
 import com.example.pulseup.presentation.ejercicios.textosRecomendacion
@@ -192,7 +192,7 @@ private fun Encabezado(estado: PlanDiaUiState) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    rutina.gruposMusculares.forEach { EtiquetaPu(textoBonito(it)) }
+                    rutina.gruposMusculares.forEach { EtiquetaPu(nombreGrupoMuscular(it)) }
                 }
             }
             // Total del día a la derecha de los chips (o debajo si no cabe); sin ejercicios no se muestra

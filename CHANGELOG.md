@@ -5,6 +5,15 @@ Todos los cambios importantes de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 ## [Unreleased]
 
+### Added
+
+- Pestaña "Bienestar" en la barra inferior (entre Ejercicios y Perfil) con tres módulos que funcionan dentro de la app, sin servidor: "Sueño", "Dormir mejor" y "Videos y enlaces", y el aviso de que el contenido es informativo.
+- "Sueño": calculadora de la hora de acostarse según la hora de despertar (despertar − ciclos × 90 min − 15 min para dormirse), con 6 ciclos (9 h) y 5 ciclos (7 h 30 min, recomendado), nunca menos de 7 h; "Dormir ahora" calcula al revés desde la hora actual. La última hora elegida se guarda solo en el teléfono.
+- "Dormir mejor": 8 hábitos en tarjetas desplegables, con el aviso de que son recomendaciones generales y sus fuentes.
+- "Videos y enlaces": canales externos de YouTube por categoría (Calistenia, Gimnasio y En casa) que se abren en la app de YouTube o en el navegador, con el aviso de que son de terceros.
+- Usuarios del sistema: resumen por persona ("N personas" y "X SuperAdmin · Y Admin · Z Usuario", cada persona una vez por su rol más alto), etiqueta de rol con color, "Tu cuenta" en la tarjeta propia, confirmación antes de eliminar o de cambiar un rol, espacio de la barra de estado arriba y mensajes sin espacios dobles.
+- Plan del día y detalle del ejercicio: los grupos musculares se muestran con tilde (Tríceps, Glúteos, Cuádriceps), igual que en la lista, sin cambiar el valor que se envía al servidor.
+
 ## [1.0.1] - 2026-11-29
 
 ### Added

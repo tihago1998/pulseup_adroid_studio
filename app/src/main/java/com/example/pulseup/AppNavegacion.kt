@@ -18,6 +18,12 @@ import com.example.pulseup.di.Dependencias
 import com.example.pulseup.domain.model.fraseDelDia
 import com.example.pulseup.domain.model.nombreDiaSemana
 import java.time.LocalDate
+import androidx.compose.ui.platform.LocalContext
+import com.example.pulseup.presentation.bienestar.BienestarScreen
+import com.example.pulseup.presentation.bienestar.DormirMejorScreen
+import com.example.pulseup.presentation.bienestar.SuenoScreen
+import com.example.pulseup.presentation.bienestar.SuenoViewModel
+import com.example.pulseup.presentation.bienestar.VideosScreen
 import com.example.pulseup.presentation.ejercicios.CreditosScreen
 import com.example.pulseup.presentation.ejercicios.CreditosViewModel
 import com.example.pulseup.presentation.ejercicios.EjercicioDetalleScreen
@@ -100,6 +106,7 @@ fun AppNavegacion() {
                 onPlanClick = { navController.navigate("plan") },
                 onCalendarioClick = { navController.navigate("calendario") },
                 onEjerciciosClick = { navController.navigate("ejercicios") },
+                onBienestarClick = { navController.navigate("bienestar") },
                 onRutinasClick = { navController.navigate("rutinas") },
                 onPerfilFisicoClick = { navController.navigate("perfilFisico") },
                 onEditarPerfilClick = { navController.navigate("editProfile") },
@@ -212,6 +219,28 @@ fun AppNavegacion() {
                 onVolver = { navController.popBackStack() },
                 onPlanClick = { navController.navigate("plan") }
             )
+        }
+        // ---------- Bienestar (todo dentro de la app, sin servidor) ----------
+        composable("bienestar") {
+            BienestarScreen(
+                onVolver = { navController.popBackStack() },
+                onSuenoClick = { navController.navigate("sueno") },
+                onDormirMejorClick = { navController.navigate("dormirMejor") },
+                onVideosClick = { navController.navigate("videosEnlaces") }
+            )
+        }
+        composable("sueno") {
+            val contexto = LocalContext.current
+            val viewModel: SuenoViewModel = viewModel(
+                factory = fabricaDe { SuenoViewModel(Dependencias.preferenciasSueno(contexto)) }
+            )
+            SuenoScreen(viewModel = viewModel, onVolver = { navController.popBackStack() })
+        }
+        composable("dormirMejor") {
+            DormirMejorScreen(onVolver = { navController.popBackStack() })
+        }
+        composable("videosEnlaces") {
+            VideosScreen(onVolver = { navController.popBackStack() })
         }
         // ---------- Perfil físico ----------
         composable("perfilFisico") {
