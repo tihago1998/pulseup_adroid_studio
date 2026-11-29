@@ -138,8 +138,8 @@ private fun ContenidoDetalle(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(e.nombre, color = PuTextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Medium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (e.musculoPrincipal.isNotBlank()) EtiquetaPu(textoBonito(e.musculoPrincipal))
-                e.musculosSecundarios.forEach { EtiquetaPu(textoBonito(it)) }
+                if (e.musculoPrincipal.isNotBlank()) EtiquetaPu(nombreGrupoMuscular(e.musculoPrincipal))
+                e.musculosSecundarios.forEach { EtiquetaPu(nombreGrupoMuscular(it)) }
                 if (e.equipo.isNotBlank()) EtiquetaPu(textoBonito(e.equipo))
                 if (e.nivel.isNotBlank()) EtiquetaPu(textoBonito(e.nivel))
             }
