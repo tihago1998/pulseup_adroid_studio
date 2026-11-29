@@ -23,7 +23,7 @@ val baseUrlRelease: String =
     conBarraFinal(localProperties.getProperty("pulseup.baseUrl.release", "https://santiago98.pythonanywhere.com"))
 
 // Versión que ven los usuarios y nombre del APK final (PulseUp-v1.0.0.apk).
-val versionApp = "1.0.0"
+val versionApp = "1.0.1"
 
 // Firma del release: keystore.properties en la raíz (no se sube a git).
 // Debe tener storeFile, storePassword, keyAlias y keyPassword.
@@ -55,7 +55,7 @@ android {
         applicationId = "com.example.pulseup" //Cambiar Package de inicio al momento de crear proyecto
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = versionApp
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
