@@ -52,6 +52,7 @@ import com.example.pulseup.presentation.componentes.ChipPu
 import com.example.pulseup.presentation.componentes.PantallaPu
 import com.example.pulseup.presentation.componentes.coloresCampoPu
 import com.example.pulseup.presentation.componentes.textoBonito
+import com.example.pulseup.presentation.ejercicios.nombreGrupoMuscular
 import com.example.pulseup.presentation.plan.DialogoReemplazo
 import com.example.pulseup.presentation.plan.HojaDias
 import com.example.pulseup.presentation.plan.TarjetaNota
@@ -315,7 +316,7 @@ private fun SelectorEjercicio(
                         ) {
                             Text(ejercicio.nombre, fontSize = 15.sp)
                             Text(
-                                "${textoBonito(ejercicio.grupoMuscular)} · ${textoBonito(ejercicio.equipo)}",
+                                "${nombreGrupoMuscular(ejercicio.grupoMuscular)} · ${textoBonito(ejercicio.equipo)}",
                                 fontSize = 12.sp
                             )
                         }

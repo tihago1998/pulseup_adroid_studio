@@ -42,6 +42,7 @@ import com.example.pulseup.presentation.componentes.EtiquetaPu
 import com.example.pulseup.presentation.componentes.ImagenRemota
 import com.example.pulseup.presentation.componentes.PantallaPu
 import com.example.pulseup.presentation.componentes.textoBonito
+import com.example.pulseup.presentation.ejercicios.nombreGrupoMuscular
 import com.example.pulseup.presentation.ejercicios.TEXTO_SIN_PERFIL_CALORIAS
 import com.example.pulseup.presentation.ejercicios.textoSeriesPlan
 import com.example.pulseup.ui.theme.PuTextSecondary
@@ -148,7 +149,7 @@ private fun TarjetaDia(dia: DiaPlan, calorias: String?, onClick: () -> Unit, onE
             } else {
                 Text(rutina.nombre, color = PuTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    rutina.gruposMusculares.forEach { EtiquetaPu(textoBonito(it)) }
+                    rutina.gruposMusculares.forEach { EtiquetaPu(nombreGrupoMuscular(it)) }
                 }
             }
             dia.ejercicios.forEach { e -> FilaEjercicio(e) }
