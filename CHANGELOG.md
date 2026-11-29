@@ -31,6 +31,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Ícono de PulseUp (anillo blanco abierto con una línea de pulso sobre morado #6650A4) en lugar del robot de Android Studio: ícono adaptativo con capa monocromo para los íconos temáticos de Android 13 y PNG de respaldo (cuadrado y redondo) para Android 7.0 y 7.1.
 - Catálogo de ejercicios: cada tarjeta muestra la recomendación breve ("Para ti: 4 × 18 · descanso 1 min"), las calorías aproximadas ("≈ 30 kcal") y la precaución de los ejercicios avanzados, leídas de `recomendacion_resumen`. Sin perfil físico o sin datos para estimar se muestra un texto que lo explica (nunca "0 kcal"), y arriba de la lista el motivo o la nota de que las calorías son aproximadas.
 - Catálogo de ejercicios: los grupos musculares se muestran con tilde (Bíceps, Tríceps, Glúteos, Cuádriceps) sin cambiar el valor que se envía al filtrar.
+- Plan del día: cada ejercicio muestra sus calorías aproximadas en el plan ("≈ 35 kcal", con la llama de la lista) y, junto a los chips de grupo muscular, una insignia "Total del día" con `calorias_dia_aprox` (o la suma de los ejercicios con estimación). Si falta alguno se marca "(parcial)"; sin perfil físico se muestra "Completa tu perfil para ver tus calorías"; nunca "0 kcal". El total se vuelve a leer del backend tras agregar, quitar o editar.
+- Plan semanal: cada día muestra su total de calorías; Calendario: el día cumplido seleccionado muestra las calorías guardadas al marcarlo.
 
 ### Changed
 
