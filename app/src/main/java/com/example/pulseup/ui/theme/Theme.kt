@@ -1,58 +1,70 @@
 package com.example.pulseup.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+/**
+ * Esquema de colores de PulseUp, hecho con la paleta Pu* (Color.kt). Todas las pantallas tienen fondo
+ * oscuro propio (PuBgBase), así que el tema es SIEMPRE oscuro: no depende del modo claro/oscuro del
+ * teléfono ni del color dinámico de Android 12+. Antes se usaba el esquema claro (o el dinámico), cuyo
+ * onSurface es casi negro: por eso los campos de texto, sus etiquetas, el ojo de la contraseña, los
+ * diálogos y el selector de fecha que no tenían colores propios salían oscuros sobre el fondo oscuro.
+ *
+ * Lo que usan los campos (OutlinedTextField) por defecto:
+ *  texto escrito ............ onSurface        = PuTextPrimary (blanco)
+ *  etiqueta, ayuda, ícono,
+ *  marcador de posición ..... onSurfaceVariant = PuTextSecondary
+ *  borde normal ............. outline          = PuTextMuted
+ *  borde, etiqueta y cursor
+ *  enfocados ................ primary          = PuAccent (el morado de la app)
+ *  error .................... error            = PuRojo
+ */
+private val PulseUpColorScheme = darkColorScheme(
+    primary = PuAccent,
+    onPrimary = PuAccentDark,
+    primaryContainer = PuAccentDark,
+    onPrimaryContainer = PuAccentMid,
+    inversePrimary = PuAccentDark,
+    secondary = PuAccentMid,
+    onSecondary = PuAccentDark,
+    secondaryContainer = PuAccentDark,
+    onSecondaryContainer = PuAccentMid,
+    tertiary = PuAdvertencia,
+    onTertiary = PuBgBase,
+    background = PuBgBase,
+    onBackground = PuTextPrimary,
+    surface = PuBgSurface,
+    onSurface = PuTextPrimary,
+    surfaceVariant = PuBgCard,
+    onSurfaceVariant = PuTextSecondary,
+    surfaceTint = PuAccent,
+    inverseSurface = PuTextPrimary,
+    inverseOnSurface = PuBgBase,
+    error = PuRojo,
+    onError = PuBgBase,
+    errorContainer = PuBgCard,
+    onErrorContainer = PuRojo,
+    outline = PuTextMuted,
+    outlineVariant = PuBorder,
+    surfaceBright = PuBgCard,
+    surfaceDim = PuBgBase,
+    surfaceContainerLowest = PuBgBase,
+    surfaceContainerLow = PuBgSurface,
+    surfaceContainer = PuBgCard,
+    surfaceContainerHigh = PuBgCard,
+    surfaceContainerHighest = PuBgCard
 )
 
 @Composable
-fun PulseupTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun PulseupTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+        colorScheme = PulseUpColorScheme,
+        typography = Typography
+    ) {
+        // Color por defecto de textos e íconos que no indican uno (también fuera de un Surface)
+        CompositionLocalProvider(LocalContentColor provides PuTextPrimary, content = content)
+    }
 }
