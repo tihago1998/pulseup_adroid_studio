@@ -48,15 +48,20 @@ fun EjercicioPlanDto.aDominio(baseUrl: String = "") = EjercicioPlan(
     repeticiones = repeticiones.orEmpty(),
     unidad = unidad ?: "repeticiones",
     pesoKg = pesoKg,
-    descansoSeg = descansoSeg ?: 0
+    descansoSeg = descansoSeg ?: 0,
+    caloriasAprox = caloriasValidas(caloriasAprox)
 )
 
 fun DiaPlanDto.aDominio(baseUrl: String = "") = DiaPlan(
     diaSemana = diaSemana ?: 0,
     nombreDia = nombreDia.orEmpty(),
     rutina = rutina?.aDominio(),
-    ejercicios = ejercicios.orEmpty().map { it.aDominio(baseUrl) }
+    ejercicios = ejercicios.orEmpty().map { it.aDominio(baseUrl) },
+    caloriasDiaAprox = caloriasValidas(caloriasDiaAprox)
 )
+
+/** 0 o menos es "sin estimación" (nunca se muestra 0 kcal). */
+fun caloriasValidas(kcal: Int?): Int? = kcal?.takeIf { it > 0 }
 
 fun AvisoDto.aDominio() = AvisoDescanso(
     tipo = tipo.orEmpty(),
@@ -121,7 +126,8 @@ fun DiaCalendarioDto.aDominio() = DiaCalendario(
     fecha = fecha.orEmpty(),
     diaSemana = diaSemana ?: 0,
     estado = estadoDeTexto(estado),
-    rutina = rutina?.aDominio()
+    rutina = rutina?.aDominio(),
+    caloriasAprox = caloriasValidas(caloriasAprox)
 )
 
 fun CalendarioResponse.aDominio() = CalendarioMes(
