@@ -16,17 +16,38 @@ data class EjercicioDto(
     // Solo en el catálogo (las rutinas traen la forma básica de arriba)
     @SerializedName("musculo_principal") val musculoPrincipal: String? = null,
     val ambientes: List<String>? = null,
-    @SerializedName("imagen_miniatura") val imagenMiniatura: String? = null
+    @SerializedName("imagen_miniatura") val imagenMiniatura: String? = null,
+    /** Solo en el listado del catálogo: null si el usuario no tiene perfil o el ejercicio no tiene regla. */
+    @SerializedName("recomendacion_resumen") val recomendacionResumen: RecomendacionResumenDto? = null
+)
+
+/**
+ * Resumen de la recomendación de cada ejercicio de la lista: los mismos valores que quedan al
+ * agregarlo al plan. [caloriasAprox] es null si no hay peso o el ejercicio no tiene MET.
+ */
+data class RecomendacionResumenDto(
+    @SerializedName("calorias_aprox") val caloriasAprox: Int? = null,
+    @SerializedName("descanso_seg") val descansoSeg: Int? = null,
+    val nivel: String? = null,
+    @SerializedName("peso_kg") val pesoKg: Double? = null,
+    val precaucion: String? = null,
+    val repeticiones: String? = null,
+    val series: Int? = null,
+    val unidad: String? = null
 )
 
 /**
  * GET api/ejercicios/. Sin limit/offset: {"ejercicios", "total"} con todos.
  * Paginado: además "items" (la misma lista), "limit" y "offset".
+ * "recomendacion_motivo" trae texto si al usuario le falta el perfil (null si lo tiene) y
+ * "calorias_nota" explica que las calorías son aproximadas.
  */
 data class EjerciciosListaResponse(
     val ejercicios: List<EjercicioDto>?,
     val total: Int? = null,
-    val items: List<EjercicioDto>? = null
+    val items: List<EjercicioDto>? = null,
+    @SerializedName("recomendacion_motivo") val recomendacionMotivo: String? = null,
+    @SerializedName("calorias_nota") val caloriasNota: String? = null
 )
 
 data class ImagenDto(val orden: Int?, val url: String?)

@@ -29,6 +29,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - README: secciones "Instalación en Android" (para usuarios) y "Generar el APK" (para desarrolladores).
 - El nombre visible de la app pasa a "PulseUp"; el tráfico http solo se permite en debug y el log detallado de las peticiones solo se escribe en debug.
 - Ícono de PulseUp (anillo blanco abierto con una línea de pulso sobre morado #6650A4) en lugar del robot de Android Studio: ícono adaptativo con capa monocromo para los íconos temáticos de Android 13 y PNG de respaldo (cuadrado y redondo) para Android 7.0 y 7.1.
+- Catálogo de ejercicios: cada tarjeta muestra la recomendación breve ("Para ti: 4 × 18 · descanso 1 min"), las calorías aproximadas ("≈ 30 kcal") y la precaución de los ejercicios avanzados, leídas de `recomendacion_resumen`. Sin perfil físico o sin datos para estimar se muestra un texto que lo explica (nunca "0 kcal"), y arriba de la lista el motivo o la nota de que las calorías son aproximadas.
+- Catálogo de ejercicios: los grupos musculares se muestran con tilde (Bíceps, Tríceps, Glúteos, Cuádriceps) sin cambiar el valor que se envía al filtrar.
 
 ### Changed
 
