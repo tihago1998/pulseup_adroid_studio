@@ -15,7 +15,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pulseup.data.Session
 import com.example.pulseup.di.Dependencias
+import com.example.pulseup.domain.model.fraseDelDia
 import com.example.pulseup.domain.model.nombreDiaSemana
+import java.time.LocalDate
 import com.example.pulseup.presentation.ejercicios.CreditosScreen
 import com.example.pulseup.presentation.ejercicios.CreditosViewModel
 import com.example.pulseup.presentation.ejercicios.EjercicioDetalleScreen
@@ -91,7 +93,8 @@ fun AppNavegacion() {
             }
             HomeScreen(
                 nombre = Session.primerNombre,
-                frase = Session.frase,
+                // Frase del día según la fecha del teléfono (cambia a medianoche, en orden)
+                frase = fraseDelDia(LocalDate.now()),
                 viewModel = homeViewModel,
                 planHoy = planHoy,
                 onPlanClick = { navController.navigate("plan") },
