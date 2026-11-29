@@ -28,3 +28,7 @@ val PuTextMuted = Color(0xFF837F79)
 // Estados: error o acción destructiva, y advertencia que no bloquea (por ejemplo, la regla de 48 h)
 val PuRojo = Color(0xFFE5645F)
 val PuAdvertencia = Color(0xFFE8B04B)
+
+// Frase del día en el Inicio: la frase y el nombre del autor
+val PuFrase = Color(0xFFDDB4F2)
+val PuFraseAutor = Color(0xFFA98AC9)
