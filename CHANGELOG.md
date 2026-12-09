@@ -5,6 +5,16 @@ Todos los cambios importantes de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 ## [Unreleased]
 
+### Added
+
+- Integración continua con GitHub Actions (`.github/workflows/ci.yml`): en cada pull request y en cada push a `dev` o `main` instala Java 21, acepta las licencias del SDK de Android preinstalado en el runner, ejecuta las pruebas unitarias (`testDebugUnitTest`), compila el APK de depuración (`assembleDebug`) y guarda el reporte de pruebas como artefacto `reporte-pruebas`.
+- Plantillas de pull request y de issues (historia de usuario, defecto y tarea técnica) y política de seguridad (`SECURITY.md`) con reporte privado en GitHub.
+- `local.properties.example` con las claves `pulseup.baseUrl` y `pulseup.baseUrl.release`.
+
+### Changed
+
+- README: secciones de pruebas e integración continua, distintivo de CI, Bienestar y calorías en las características, estructura del proyecto actual, enlaces a la documentación del backend y autores.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added
