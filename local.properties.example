@@ -1,0 +1,8 @@
+# Ejemplo de configuración local. Copia estas líneas en local.properties (raíz del proyecto),
+# que no se sube a git, y cambia los valores. No reemplaces el sdk.dir que crea Android Studio.
+
+# Debug (Run en Android Studio): URL del backend en tu red local.
+pulseup.baseUrl=http://192.168.0.10:5050
+
+# Release (APK para usuarios), opcional: debe ser https.
+pulseup.baseUrl.release=https://servidor-de-ejemplo.com
